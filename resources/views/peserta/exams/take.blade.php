@@ -4,6 +4,63 @@
 
 @section('exam-title', $exam->title)
 
+@push('styles')
+<style>
+    /* Opsi jawaban: kartu terpisah + spacing, ikuti warna Sneat theme */
+    .answer-option {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        cursor: pointer;
+        background-color: transparent;
+        transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .answer-option:hover {
+        border-color: var(--bs-primary) !important;
+    }
+
+    .answer-option .answer-option-input {
+        float: none;
+        margin-left: 0;
+        margin-top: 0.35rem;
+        margin-right: 0;
+        flex-shrink: 0;
+        width: 1.2rem;
+        height: 1.2rem;
+    }
+
+    .answer-option .answer-option-content {
+        min-width: 0; /* supaya teks panjang/gambar tidak menumpuk keluar kartu */
+        overflow-wrap: anywhere;
+    }
+
+    .answer-option .answer-option-letter {
+        display: inline-block;
+        min-width: 1.5rem;
+        flex-shrink: 0;
+        font-weight: 700;
+    }
+
+    .answer-option .answer-option-text {
+        display: block;
+    }
+
+    .answer-option .answer-option-image img {
+        max-width: 100%;
+        max-height: 220px;
+        height: auto;
+    }
+
+    /* Pilihan yang dipilih */
+    .answer-option:has(.answer-option-input:checked) {
+        border-color: var(--bs-primary) !important;
+        box-shadow: 0 0 0 0.15rem color-mix(in sRGB, var(--bs-primary) 25%, transparent);
+        background-color: color-mix(in sRGB, var(--bs-primary) 8%, transparent);
+    }
+</style>
+@endpush
+
 @section('content')
     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
         <div>
@@ -63,6 +120,23 @@
             </div>
         </div>
 
+        {{-- Prev / Next di atas soal + di bawah navigasi soal --}}
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <a
+                href="{{ route('peserta.exams.question', ['exam' => $exam, 'question' => max(1, $questionNumber - 1)]) }}"
+                class="js-page-nav btn btn-outline-primary {{ $questionNumber <= 1 ? 'disabled' : '' }}"
+                @if ($questionNumber <= 1) aria-disabled="true" @endif>
+                &larr; Sebelumnya
+            </a>
+            <span class="text-muted">Halaman {{ $questionNumber }} dari {{ $totalQuestions }}</span>
+            <a
+                href="{{ route('peserta.exams.question', ['exam' => $exam, 'question' => min($totalQuestions, $questionNumber + 1)]) }}"
+                class="js-page-nav btn btn-outline-primary {{ $questionNumber >= $totalQuestions ? 'disabled' : '' }}"
+                @if ($questionNumber >= $totalQuestions) aria-disabled="true" @endif>
+                Berikutnya &rarr;
+            </a>
+        </div>
+
         {{-- Satu soal per halaman --}}
         <div class="card mb-4" id="soal-{{ $questionNumber }}">
             <div class="card-body">
@@ -84,30 +158,34 @@
                     </div>
                 @endif
 
-                {{-- 5 opsi jawaban A-E --}}
+                {{-- 5 opsi jawaban A-E - tampilan kartu terpisah, tidak menumpuk --}}
                 @foreach ($currentQuestion->options->sortBy('option_label')->values() as $option)
-                    <div class="form-check p-3 border rounded mb-2 d-flex align-items-start gap-2">
+                    @php($optionInputId = 'q'.$currentQuestion->id.'-'.$option->option_label)
+                    <label class="answer-option p-3 border rounded w-100 d-flex align-items-start gap-3 mb-3"
+                        for="{{ $optionInputId }}">
                         <input
-                            class="form-check-input mt-1 flex-shrink-0 js-answer"
+                            class="form-check-input answer-option-input flex-shrink-0 mt-1 js-answer"
                             type="radio"
                             name="answers[{{ $currentQuestion->id }}]"
-                            id="q{{ $currentQuestion->id }}-{{ $option->option_label }}"
+                            id="{{ $optionInputId }}"
                             value="{{ $option->id }}"
                             data-question-id="{{ $currentQuestion->id }}"
                             @checked($currentAnswer?->option_id == $option->id)>
-                        <label class="form-check-label flex-grow-1" for="q{{ $currentQuestion->id }}-{{ $option->option_label }}">
-                            <strong class="me-1">{{ $option->option_label }}.</strong>
-                            @if ($option->option_text)
-                                <span style="white-space: pre-line;">{{ $option->option_text }}</span>
-                            @endif
+                        <span class="flex-grow-1 answer-option-content">
+                            <span class="d-flex align-items-start gap-2 mb-1">
+                                <strong class="answer-option-letter">{{ $option->option_label }}.</strong>
+                                @if ($option->option_text)
+                                    <span class="answer-option-text" style="white-space: pre-line;">{{ $option->option_text }}</span>
+                                @endif
+                            </span>
                             @if ($option->image_path)
-                                <div class="mt-2">
+                                <span class="answer-option-image d-block mt-2">
                                     <img src="{{ asset('storage/'.$option->image_path) }}"
-                                        alt="Gambar opsi {{ $option->option_label }}" class="img-fluid rounded">
-                                </div>
+                                        alt="Gambar opsi {{ $option->option_label }}" class="img-fluid rounded border">
+                                </span>
                             @endif
-                        </label>
-                    </div>
+                        </span>
+                    </label>
                 @endforeach
 
                 <div class="form-check form-switch mt-3">
@@ -125,23 +203,6 @@
                 {{-- Status simpan otomatis --}}
                 <div class="mt-3 small text-muted" id="save-status" role="status" aria-live="polite">Jawaban tersimpan otomatis saat dipilih.</div>
             </div>
-        </div>
-
-        {{-- Prev / Next + halaman + selesai --}}
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-            <a
-                href="{{ route('peserta.exams.question', ['exam' => $exam, 'question' => max(1, $questionNumber - 1)]) }}"
-                class="js-page-nav btn btn-outline-primary {{ $questionNumber <= 1 ? 'disabled' : '' }}"
-                @if ($questionNumber <= 1) aria-disabled="true" @endif>
-                &larr; Sebelumnya
-            </a>
-            <span class="text-muted">Halaman {{ $questionNumber }} dari {{ $totalQuestions }}</span>
-            <a
-                href="{{ route('peserta.exams.question', ['exam' => $exam, 'question' => min($totalQuestions, $questionNumber + 1)]) }}"
-                class="js-page-nav btn btn-outline-primary {{ $questionNumber >= $totalQuestions ? 'disabled' : '' }}"
-                @if ($questionNumber >= $totalQuestions) aria-disabled="true" @endif>
-                Berikutnya &rarr;
-            </a>
         </div>
 
         <form id="finish-form" method="POST" action="{{ route('peserta.exams.submit', $exam) }}">
