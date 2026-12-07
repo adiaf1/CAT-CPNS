@@ -146,3 +146,16 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Run `vendor/bin/phpunit` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 
 </laravel-boost-guidelines>
+
+## Aturan UI (CAT CPNS) — WAJIB diikuti di setiap sesi
+
+- **Semua view Blade WAJIB menggunakan template Sneat (Bootstrap 5)** dari aset lokal `public/sneat2`. Jangan membuat UI tanpa layout Sneat.
+- **Template layout yang dipakai adalah Sneat `horizontal-menu-template`.** (Login `horizontal-menu-template/auth-login-cover.html`.) Bukan template vertical/custom shim.
+- **DILARANG menggunakan Tailwind CSS** dan **DILARANG menggunakan CDN CSS/JS eksternal** (mis. `cdn.jsdelivr.net`, `unpkg`, `cdnjs`, Google Fonts CDN) **jika asetnya sudah ada di `public/sneat2`.** Muat semua aset lewat `asset('sneat2/assets/...')`.
+- **Selalu periksa struktur folder asli di dalam `public/sneat2`** (`assets/css`, `assets/js`, `assets/vendor`, `assets/img`, `html/horizontal-menu-template`) sebelum menulis `asset('sneat2/assets/...')`, agar setiap path **100% valid dan tidak 404**. Jangan menebak path; verifikasi file benar-benar ada. Pastikan `data-assets-path="{{ asset('sneat2/assets') }}/"` (trailing `/`).
+- Gunakan **3 layout terpisah**:
+  - `layouts/auth.blade.php` — halaman login (tanpa sidebar),
+  - `layouts/app.blade.php` - dashboard admin/peserta dengan **menu horizontal Sneat dinamis sesuai role** + **navbar** (nama user + tombol Logout + **Style Switcher Light/Dark/System** `#nav-theme` `data-bs-theme-value="light|dark|system"`) + content wrapper + **alert flash message**,
+  - `layouts/exam.blade.php` — halaman ujian **bersih tanpa sidebar**. Peserta `peserta.exams.question`: **1 soal per halaman**, navigasi nomor soal + warna **sudah/belum dikerjakan** (`btn-success`/`btn-danger`), **auto-save** jawaban (`peserta.exams.answer`, `option_id`, `is_doubtful`) saat memilih opsi, prev/next + `peserta.exams.submit`.
+- Patuhi konvensi Laravel Boost di atas kecuali bertentangan dengan aturan UI ini. **Aturan UI ini menang** untuk hal styling/asset (tanpa Tailwind, tanpa CDN, Sneat lokal).
+- **Halaman login WAJIB mengikuti template Sneat `horizontal-menu-template/auth-login-cover.html`** (`layouts/auth.blade.php` + `auth/login.blade.php`): `authentication-wrapper authentication-cover`, `auth-cover-brand`, `authentication-bg`, split `col-lg-7 col-xl-8` + `col-lg-5 col-xl-4`, `form-control-validation`, `form-password-toggle`, `app-brand`, kartu Sneat. Template resmi di `public/sneat2/html/horizontal-menu-template/auth-login-cover.html`. Aset resmi Sneat **lokal** `public/sneat2/assets` (`vendor/css/core.css`, `css/demo.css`, `vendor/css/pages/page-auth.css`, `vendor/fonts/iconify-icons.css`, `vendor/libs/...`, `js/...`, `img/...`, `img/illustrations/boy-with-rocket-light.png`) disajikan `asset('sneat2/assets/...')`. **Tanpa CDN** (termasuk tanpa Google Fonts / `buttons.github.io`); `data-template="horizontal-menu-template"`.
