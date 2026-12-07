@@ -33,6 +33,7 @@
                     <span class="small text-muted">
                         <span class="badge bg-success me-1">&nbsp;</span>Sudah dikerjakan
                         <span class="badge bg-danger me-1 ms-2">&nbsp;</span>Belum dikerjakan
+                        <span class="badge bg-primary me-1 ms-2">&nbsp;</span>Sedang dibuka
                     </span>
                 </div>
                 <div class="d-flex flex-wrap gap-2" id="question-nav">
@@ -40,16 +41,22 @@
                         @php($navQuestion = $questions->get($i - 1))
                         @php($answered = $answeredQuestionIds->contains((int) $navQuestion->id))
                         @php($isCurrent = $i === $questionNumber)
+                        @php($buttonClass = $isCurrent ? 'btn-primary' : ($answered ? 'btn-success' : 'btn-danger'))
+                        @php($answeredLabel = $answered ? 'Sudah dikerjakan' : 'Belum dikerjakan')
                         <a
                             href="{{ route('peserta.exams.question', ['exam' => $exam, 'question' => $i]) }}"
-                            class="js-question-nav btn btn-sm {{ $answered ? 'btn-success' : 'btn-danger' }} {{ $isCurrent ? 'active border-2' : '' }}"
+                            class="js-question-nav btn btn-sm {{ $buttonClass }} {{ $isCurrent ? 'current-question active border-2' : '' }}"
                             data-question-id="{{ $navQuestion->id }}"
                             data-order="{{ $i }}"
                             data-answered="{{ $answered ? '1' : '0' }}"
-                            title="{{ $answered ? 'Sudah dikerjakan' : 'Belum dikerjakan' }}"
+                            data-current="{{ $isCurrent ? '1' : '0' }}"
+                            title="{{ $answeredLabel }}{{ $isCurrent ? ' - Sedang dibuka' : '' }}"
                             aria-current="{{ $isCurrent ? 'page' : 'false' }}">
                             {{ $i }}
-                            <span class="visually-hidden answered-text">{{ $answered ? 'Sudah dikerjakan' : 'Belum dikerjakan' }}</span>
+                            <span class="visually-hidden answered-text">{{ $answeredLabel }}</span>
+                            @if ($isCurrent)
+                                <span class="visually-hidden">Sedang dibuka</span>
+                            @endif
                         </a>
                     @endfor
                 </div>
@@ -183,12 +190,18 @@
             document.querySelectorAll('.js-question-nav').forEach(function (btn) {
                 var id = parseInt(btn.getAttribute('data-question-id'), 10);
                 var answered = ids.indexOf(id) !== -1;
-                btn.classList.remove('btn-success', 'btn-danger');
-                btn.classList.add(answered ? 'btn-success' : 'btn-danger');
+                var answeredLabel = answered ? 'Sudah dikerjakan' : 'Belum dikerjakan';
+                var isCurrent = btn.getAttribute('aria-current') === 'page' || btn.classList.contains('current-question');
+                btn.classList.remove('btn-success', 'btn-danger', 'btn-primary');
+                if (isCurrent) {
+                    btn.classList.add('btn-primary'); // warna khusus: halaman soal sedang dibuka
+                } else {
+                    btn.classList.add(answered ? 'btn-success' : 'btn-danger');
+                }
                 btn.setAttribute('data-answered', answered ? '1' : '0');
-                btn.title = answered ? 'Sudah dikerjakan' : 'Belum dikerjakan';
+                btn.title = answeredLabel + (isCurrent ? ' - Sedang dibuka' : '');
                 var hidden = btn.querySelector('.answered-text');
-                if (hidden) { hidden.textContent = answered ? 'Sudah dikerjakan' : 'Belum dikerjakan'; }
+                if (hidden) { hidden.textContent = answeredLabel; }
             });
             var countEl = document.getElementById('answered-count');
             if (countEl) { countEl.textContent = ids.length; }

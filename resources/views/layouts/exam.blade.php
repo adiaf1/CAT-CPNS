@@ -12,14 +12,21 @@
 
     {{-- Sneat (Bootstrap 5) PRO - aset lokal public/sneat2, template horizontal-menu-template, TANPA CDN. Halaman ujian bersih tanpa sidebar. --}}
     <link rel="stylesheet" href="{{ asset('sneat2/assets/vendor/fonts/iconify-icons.css') }}">
+    <link rel="stylesheet" href="{{ asset('sneat2/assets/vendor/libs/pickr/pickr-themes.css') }}">
     <link rel="stylesheet" href="{{ asset('sneat2/assets/vendor/css/core.css') }}">
     <link rel="stylesheet" href="{{ asset('sneat2/assets/css/demo.css') }}">
+    <link rel="stylesheet" href="{{ asset('sneat2/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css') }}">
+
+    {{-- Helpers + template customizer + config - aset lokal (mengikuti theme config Sneat) --}}
+    <script src="{{ asset('sneat2/assets/vendor/js/helpers.js') }}"></script>
+    <script src="{{ asset('sneat2/assets/vendor/js/template-customizer.js') }}"></script>
+    <script src="{{ asset('sneat2/assets/js/config.js') }}"></script>
 
     @stack('styles')
 </head>
-<body class="bg-light">
+<body>
     {{-- Layout horizontal bersih untuk ujian: tanpa sidebar/menu horizontal --}}
-    <nav class="navbar navbar-light bg-white border-bottom">
+    <nav class="navbar navbar-expand-xl bg-navbar-theme border-bottom" id="layout-navbar">
         <div class="container-xxl d-flex align-items-center justify-content-between">
             <a href="#" class="app-brand d-flex align-items-center gap-2 text-decoration-none">
                 @include('partials.sneat-logo')
@@ -49,6 +56,11 @@
     <script src="{{ asset('sneat2/assets/vendor/libs/jquery/jquery.js') }}"></script>
     <script src="{{ asset('sneat2/assets/vendor/libs/popper/popper.js') }}"></script>
     <script src="{{ asset('sneat2/assets/vendor/js/bootstrap.js') }}"></script>
+    <script src="{{ asset('sneat2/assets/vendor/libs/@algolia/autocomplete-js.js') }}"></script>
+    <script src="{{ asset('sneat2/assets/vendor/libs/pickr/pickr.js') }}"></script>
+    <script src="{{ asset('sneat2/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js') }}"></script>
+    <script src="{{ asset('sneat2/assets/vendor/js/menu.js') }}"></script>
+    <script src="{{ asset('sneat2/assets/js/main.js') }}"></script>
 
     @stack('scripts')
 </body>
